@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" th:fragment="page(code, title, text)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Massage Platform'">Error</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar"><a class="logo" th:href="@{/}">Massage <b>Platform</b></a></header>
+<main class="narrow center">
+    <p class="code" th:text="${code}">404</p>
+    <h1 th:text="${title}">Title</h1>
+    <p class="muted" th:text="${text}">Text</p>
+    <a class="btn" th:href="@{/}">Back to the catalog</a>
+</main>
+</body>
+</html>

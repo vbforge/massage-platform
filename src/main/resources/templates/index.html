@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Find a massage studio')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1>Find your massage studio</h1>
+    <p class="notice" th:if="${param.accountDeleted != null}">Your account was deleted.</p>
+    <p class="muted">Search by salon, city or type of massage.</p>
+
+    <form class="search" method="get" th:action="@{/}">
+        <input name="q" th:value="${q}" placeholder="deep tissue, Kyiv, Amber Hands…">
+        <button class="btn" type="submit">Search</button>
+    </form>
+
+    <p class="muted" th:if="${#lists.isEmpty(cards)}">No salons found.</p>
+    <div class="grid">
+        <th:block th:each="c : ${cards}">
+            <div th:replace="~{fragments/cards :: salonCard(${c})}"></div>
+        </th:block>
+    </div>
+
+    <div class="card" th:if="${me == null}">
+        <b class="gr">Are you a massage master?</b>
+        <a th:href="@{/register}">Register your salon</a> and let clients find you.
+    </div>
+</main>
+</body>
+</html>

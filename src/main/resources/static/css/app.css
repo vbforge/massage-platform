@@ -1,0 +1,69 @@
+:root{--bg:#12140f;--sf:#1b1f17;--sf2:#242a1e;--tx:#ecefe6;--mu:#9aa38c;--or:#ff8a3d;--gr:#5fbf7a;--rd:#e0624f;--bd:#2f3626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--or);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--bd)}
+.topbar nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar form{margin:0}
+.logo{font-weight:700;font-size:18px;color:var(--tx)}.logo b,.or{color:var(--or)}.gr{color:var(--gr)}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+main.narrow{max-width:460px}
+h1{font-size:26px;margin:0 0 6px}
+.muted{color:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:16px 0}
+.btn{display:inline-block;background:var(--or);color:#1a1006;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.g{background:var(--gr);color:#0c1a10}
+label{display:block;font-size:13px;color:var(--mu)}
+input,select,textarea{width:100%;background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;margin:4px 0 14px}
+input:focus{outline:2px solid var(--gr);border-color:var(--gr)}
+.choice{display:flex;gap:10px;margin:6px 0 4px}
+.choice label{flex:1;display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:10px;color:var(--tx);cursor:pointer}
+.choice input{width:auto;margin:0}
+.err{color:var(--rd);display:block;margin:-8px 0 10px;font-size:13px}
+.err:empty{display:none}
+p.err{margin:0 0 12px}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);font-size:14px;vertical-align:middle}
+th{color:var(--mu);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.notice{background:#16301f;color:var(--gr);border-radius:10px;padding:10px 14px;margin:12px 0}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.d{background:transparent;color:var(--rd);border:1px solid var(--rd)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat b{display:block;font-size:28px;color:var(--or)}
+.stats .card{margin:0}
+.hrow{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center}
+.hrow input{margin:4px 0}
+.hrow .err{grid-column:2 / 4;margin:-6px 0 6px}
+.actions{white-space:nowrap}
+form.inline{display:inline;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:16px 0}
+.grid .card{margin:0}
+.stack{display:flex;flex-direction:column;gap:8px}
+.salon-card h3{margin:0 0 2px;font-size:17px}
+.salon-card p{margin:6px 0}
+.tags{margin:6px 0}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--sf2);color:var(--gr);margin:2px 4px 2px 0}
+.search{display:flex;gap:10px;margin:14px 0 6px}
+.search input{margin:0}
+.search .btn{white-space:nowrap}
+.row.between{justify-content:space-between;align-items:center}
+.hours td{padding:6px 4px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.slot{padding:7px 12px;border-radius:10px;border:1px solid var(--gr);color:var(--gr);background:transparent;cursor:pointer;font:inherit;font-size:13px}
+.slot:hover:not(:disabled){background:var(--gr);color:#0c1a10}
+.slot:disabled{border-color:var(--bd);color:#5d6552;text-decoration:line-through;cursor:not-allowed}
+.st{font-size:12px;padding:2px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.st-PENDING{background:#3a2a14;color:var(--or)}
+.st-CONFIRMED{background:#16301f;color:var(--gr)}
+.st-DENIED,.st-CANCELLED{background:#3a1c18;color:var(--rd)}
+hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+.center{text-align:center}
+.code{font-size:64px;font-weight:700;color:var(--or);margin:24px 0 0}
+.card.danger{border-color:var(--rd)}

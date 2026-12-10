@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="narrow">
+    <h1>Create an account</h1>
+    <form class="card" th:action="@{/register}" method="post">
+        <label>I am</label>
+        <div class="choice">
+            <label><input type="radio" name="role" value="CLIENT"
+                          th:checked="${form.role() == null or form.role().name() != 'OWNER'}"> A client</label>
+            <label><input type="radio" name="role" value="OWNER"
+                          th:checked="${form.role() != null and form.role().name() == 'OWNER'}"> A salon owner</label>
+        </div>
+        <small class="err" th:text="${errors?.get('role')}"></small>
+
+        <label>Full name</label>
+        <input name="fullName" th:value="${form.fullName()}" required>
+        <small class="err" th:text="${errors?.get('fullName')}"></small>
+
+        <label>Email</label>
+        <input type="email" name="email" th:value="${form.email()}" required>
+        <small class="err" th:text="${errors?.get('email')}"></small>
+
+        <label>Phone (optional)</label>
+        <input name="phone" th:value="${form.phone()}">
+        <small class="err" th:text="${errors?.get('phone')}"></small>
+
+        <div id="ownerFields">
+            <label>Salon name</label>
+            <input name="salonName" th:value="${form.salonName()}" placeholder="Amber Hands Studio">
+            <small class="err" th:text="${errors?.get('salonName')}"></small>
+
+            <label>City</label>
+            <input name="city" th:value="${form.city()}">
+            <small class="err" th:text="${errors?.get('city')}"></small>
+        </div>
+
+        <label>Password (min 8 characters)</label>
+        <input type="password" name="password" required>
+        <small class="err" th:text="${errors?.get('password')}"></small>
+
+        <button class="btn" type="submit">Register</button>
+    </form>
+    <p class="muted">Already registered? <a th:href="@{/login}">Log in</a></p>
+</main>
+<script th:src="@{/js/register.js}"></script>
+</body>
+</html>

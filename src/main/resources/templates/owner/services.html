@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Services')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1>Services</h1>
+    <p class="notice" th:if="${param.saved != null}">Saved.</p>
+    <p class="notice" th:if="${param.removed != null}">Service removed.</p>
+    <p class="notice" th:if="${param.archived != null}">This service has bookings, so it was archived: hidden from clients, history kept.</p>
+
+    <div class="split">
+        <div class="card tw">
+            <p class="muted" th:if="${#lists.isEmpty(treatments)}">No services yet. Add your first one.</p>
+            <table th:unless="${#lists.isEmpty(treatments)}">
+                <tr><th>Service</th><th>Min</th><th>Price</th><th></th></tr>
+                <tr th:each="t : ${treatments}">
+                    <td><b th:text="${t.name}">Name</b>
+                        <div class="muted" th:if="${t.description != null}" th:text="${t.description}"></div></td>
+                    <td th:text="${t.durationMinutes}">60</td>
+                    <td th:text="${#numbers.formatDecimal(t.price, 1, 'WHITESPACE', 2, 'POINT')} + ' ₴'">900</td>
+                    <td class="actions">
+                        <a class="btn o sm" th:href="@{/owner/services/{id}/edit(id=${t.id})}">Edit</a>
+                        <form class="inline" th:action="@{/owner/services/{id}/remove(id=${t.id})}" method="post"
+                              data-confirm="Remove this service?">
+                            <button class="btn d sm" type="submit">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <form class="card" th:action="@{${formAction}}" method="post">
+            <h2 th:text="${editing} ? 'Edit service' : 'Add service'">Add service</h2>
+            <label>Name</label>
+            <input name="name" th:value="${form.name()}" required>
+            <small class="err" th:text="${errors?.get('name')}"></small>
+
+            <label>Duration (minutes, 15 to 480)</label>
+            <input type="number" name="durationMinutes" th:value="${form.durationMinutes()}" min="15" max="480" required>
+            <small class="err" th:text="${errors?.get('durationMinutes')}"></small>
+
+            <label>Price (₴)</label>
+            <input type="number" step="0.01" min="0" name="price" th:value="${form.price()}" required>
+            <small class="err" th:text="${errors?.get('price')}"></small>
+
+            <label>Description</label>
+            <textarea name="description" rows="3" th:text="${form.description()}"></textarea>
+            <small class="err" th:text="${errors?.get('description')}"></small>
+
+            <button class="btn" type="submit">Save</button>
+            <a class="btn o" th:if="${editing}" th:href="@{/owner/services}">Cancel</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>

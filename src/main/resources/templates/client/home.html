@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My salons')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1>My salons</h1>
+    <p class="muted">Welcome, <span th:text="${me.name()}">Client</span>.</p>
+    <p class="notice" th:if="${param.unsubscribed != null}">You unsubscribed from the salon.</p>
+
+    <div class="card" th:if="${#lists.isEmpty(cards)}">
+        You have no subscriptions yet. <a th:href="@{/}">Find a salon</a> and subscribe.
+    </div>
+
+    <div class="grid">
+        <th:block th:each="c : ${cards}">
+            <div class="stack">
+                <div th:replace="~{fragments/cards :: salonCard(${c})}"></div>
+                <form th:action="@{'/salons/' + ${c.id()} + '/unsubscribe'}" method="post">
+                    <input type="hidden" name="from" value="home">
+                    <button class="btn o sm" type="submit">Unsubscribe</button>
+                </form>
+            </div>
+        </th:block>
+    </div>
+</main>
+</body>
+</html>

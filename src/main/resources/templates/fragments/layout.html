@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Massage Platform'">Massage Platform</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="topbar" th:fragment="topbar">
+    <a class="logo" th:href="@{/}">Massage <b>Platform</b></a>
+    <nav>
+        <th:block th:if="${me == null}">
+            <a th:href="@{/login}">Log in</a>
+            <a class="btn" th:href="@{/register}">Register</a>
+        </th:block>
+        <th:block th:if="${me != null}">
+            <th:block th:if="${me.owner()}">
+                <a th:href="@{/owner/dashboard}">Dashboard</a>
+                <a th:href="@{/owner/bookings}">Bookings</a>
+                <a th:href="@{/owner/services}">Services</a>
+                <a th:href="@{/owner/hours}">Hours</a>
+                <a th:href="@{/owner/salon}">Salon</a>
+            </th:block>
+            <th:block th:unless="${me.owner()}">
+                <a th:href="@{/client/home}">My salons</a>
+                <a th:href="@{/client/bookings}">My bookings</a>
+                <a th:href="@{/client/account}">Account</a>
+            </th:block>
+            <span class="muted" th:text="${me.name()}">Name</span>
+            <form th:attr="action=@{/logout}" method="post">
+                <input type="hidden" th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button class="btn o" type="submit">Log out</button>
+            </form>
+        </th:block>
+    </nav>
+</header>
+</body>
+</html>

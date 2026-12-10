@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: massage-platform
+  datasource:
+    url: jdbc:mysql://localhost:3307/massage_db
+    username: massage
+    password: massage
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate     # Flyway owns the schema, Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:massage-salon-platform-1234567890-massage-salon-platform}   # min 32 bytes
+    access-ttl: 15m
+    refresh-ttl: 7d
+    cookie-secure: ${COOKIE_SECURE:false}      # set true behind HTTPS
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+#logging:
+#  level:
+#    org.springframework.security: DEBUG

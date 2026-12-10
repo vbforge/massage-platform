@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1>Bookings</h1>
+    <p class="muted">Call the client to agree the time, then confirm or deny the request.</p>
+    <p class="notice" th:if="${param.done != null}">Done.</p>
+    <p class="err" th:if="${error != null}" th:text="${error}"></p>
+
+    <div class="card tw">
+        <h2>Pending requests</h2>
+        <p class="muted" th:if="${#lists.isEmpty(b.pending())}">No pending requests.</p>
+        <table th:unless="${#lists.isEmpty(b.pending())}">
+            <tr><th>When</th><th>Client</th><th>Service</th><th></th></tr>
+            <tr th:each="r : ${b.pending()}">
+                <td th:text="${r.when()}">When</td>
+                <td><b th:text="${r.clientName()}">Client</b>
+                    <div th:if="${r.clientPhone() != null}"><a th:href="'tel:' + ${r.clientPhone()}" th:text="${r.clientPhone()}">phone</a></div>
+                    <div class="muted" th:if="${r.note() != null}" th:text="${r.note()}"></div></td>
+                <td th:text="${r.serviceName()}">Service</td>
+                <td class="actions">
+                    <form class="inline" th:action="@{'/owner/bookings/' + ${r.id()} + '/confirm'}" method="post">
+                        <button class="btn g sm" type="submit">Confirm</button>
+                    </form>
+                    <form class="inline" th:action="@{'/owner/bookings/' + ${r.id()} + '/deny'}" method="post">
+                        <button class="btn d sm" type="submit">Deny</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card tw">
+        <h2>Upcoming confirmed</h2>
+        <p class="muted" th:if="${#lists.isEmpty(b.upcoming())}">Nothing confirmed yet.</p>
+        <table th:unless="${#lists.isEmpty(b.upcoming())}">
+            <tr><th>When</th><th>Client</th><th>Service</th><th></th></tr>
+            <tr th:each="r : ${b.upcoming()}">
+                <td th:text="${r.when()}">When</td>
+                <td><b th:text="${r.clientName()}">Client</b>
+                    <div th:if="${r.clientPhone() != null}"><a th:href="'tel:' + ${r.clientPhone()}" th:text="${r.clientPhone()}">phone</a></div></td>
+                <td th:text="${r.serviceName()}">Service</td>
+                <td class="actions">
+                    <form class="inline" th:action="@{'/owner/bookings/' + ${r.id()} + '/cancel'}" method="post"
+                          data-confirm="Cancel this confirmed booking?">
+                        <button class="btn d sm" type="submit">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card tw">
+        <h2>History</h2>
+        <p class="muted" th:if="${#lists.isEmpty(b.history())}">Nothing here yet.</p>
+        <table th:unless="${#lists.isEmpty(b.history())}">
+            <tr><th>When</th><th>Client</th><th>Service</th><th>Status</th></tr>
+            <tr th:each="r : ${b.history()}">
+                <td th:text="${r.when()}">When</td>
+                <td th:text="${r.clientName()}">Client</td>
+                <td th:text="${r.serviceName()}">Service</td>
+                <td><span th:class="'st st-' + ${r.status().name()}" th:text="${r.status().getLabel()}">Status</span></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Salon')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="narrow">
+    <h1 th:text="${isNew} ? 'Create your salon' : 'Salon details'">Salon</h1>
+    <p class="muted">This is what clients will see in the catalog.</p>
+    <form class="card" th:action="@{/owner/salon}" method="post">
+        <label>Salon name</label>
+        <input name="name" th:value="${form.name()}" required>
+        <small class="err" th:text="${errors?.get('name')}"></small>
+
+        <label>City</label>
+        <input name="city" th:value="${form.city()}" required>
+        <small class="err" th:text="${errors?.get('city')}"></small>
+
+        <label>Contact phone (clients call you to confirm)</label>
+        <input name="phone" th:value="${form.phone()}">
+        <small class="err" th:text="${errors?.get('phone')}"></small>
+
+        <label>Description</label>
+        <textarea name="description" rows="4" th:text="${form.description()}"></textarea>
+        <small class="err" th:text="${errors?.get('description')}"></small>
+
+        <button class="btn" type="submit">Save</button>
+    </form>
+</main>
+</body>
+</html>

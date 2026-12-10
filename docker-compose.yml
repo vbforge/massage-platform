@@ -1,0 +1,49 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: massage-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: massage_db
+      MYSQL_USER: massage
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-massage}
+      TZ: ${APP_TIMEZONE:-Europe/Kyiv}
+    ports:
+      - "3307:3306"        # for local development; remove this in a real deployment
+    volumes:
+      - massage-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: ${APP_IMAGE:-massage-platform:latest}
+    container_name: massage-app
+    profiles: ["app"]      # started only with: docker compose --profile app up -d --build
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/massage_db
+      SPRING_DATASOURCE_USERNAME: massage
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-massage}
+      JWT_SECRET: ${JWT_SECRET:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kyiv}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  massage-mysql-data:

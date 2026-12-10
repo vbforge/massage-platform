@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${salon.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <p class="notice" th:if="${param.subscribed != null}">You are subscribed to this salon.</p>
+    <p class="notice" th:if="${param.unsubscribed != null}">You unsubscribed from this salon.</p>
+
+    <h1 th:text="${salon.name}">Salon</h1>
+    <p class="muted"><span th:text="${salon.city}">City</span><span th:if="${salon.phone != null}"> · <span th:text="${salon.phone}"></span></span></p>
+    <p th:if="${salon.description != null}" th:text="${salon.description}">Description</p>
+
+    <div class="split">
+        <div>
+            <h2>Services</h2>
+            <p class="muted" th:if="${#lists.isEmpty(services)}">This salon has not published services yet.</p>
+            <div class="card" th:each="t : ${services}">
+                <div class="row between">
+                    <b th:text="${t.name}">Name</b>
+                    <b class="or" th:text="${#numbers.formatDecimal(t.price, 1, 'WHITESPACE', 2, 'POINT')} + ' ₴'">900 ₴</b>
+                </div>
+                <span class="tag" th:text="${t.durationMinutes} + ' min'">60 min</span>
+                <p class="muted" th:if="${t.description != null}" th:text="${t.description}"></p>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>Subscription</h2>
+                <p class="muted"><span th:text="${subscribers}">0</span> subscribers</p>
+
+                <th:block th:if="${me == null}">
+                    <p>Log in or register as a client to subscribe to this salon.</p>
+                    <a class="btn" th:href="@{/login}">Log in</a>
+                    <a class="btn o" th:href="@{/register}">Register</a>
+                </th:block>
+
+                <th:block th:if="${canSubscribe and !subscribed}">
+                    <form th:action="@{'/salons/' + ${salon.id} + '/subscribe'}" method="post">
+                        <button class="btn g" type="submit">Subscribe</button>
+                    </form>
+                </th:block>
+
+                <th:block th:if="${canSubscribe and subscribed}">
+                    <p class="gr"><b>✓ You are subscribed.</b></p>
+                    <form th:action="@{'/salons/' + ${salon.id} + '/unsubscribe'}" method="post">
+                        <button class="btn o" type="submit">Unsubscribe</button>
+                    </form>
+                </th:block>
+            </div>
+
+            <div class="card" th:if="${canSubscribe and subscribed and !#lists.isEmpty(services)}">
+                <h2>Request a session</h2>
+                <p class="err" th:if="${error != null}" th:text="${error}"></p>
+
+                <form method="get" th:action="@{'/salons/' + ${salon.id}}">
+                    <label>Service</label>
+                    <select name="serviceId" required>
+                        <option th:each="t : ${services}" th:value="${t.id}"
+                                th:text="${t.name} + ' · ' + ${t.durationMinutes} + ' min'"
+                                th:selected="${selectedService != null and selectedService.id == t.id}"></option>
+                    </select>
+                    <label>Date</label>
+                    <input type="date" name="date" th:value="${selectedDate}" th:min="${today}" th:max="${maxDate}" required>
+                    <button class="btn o" type="submit">Show free times</button>
+                </form>
+
+                <th:block th:if="${selectedService != null}">
+                    <hr>
+                    <p class="muted" th:if="${#lists.isEmpty(slots)}">The salon does not work on this day, or it is outside the next 30 days.</p>
+                    <form th:if="${!#lists.isEmpty(slots)}" th:action="@{'/salons/' + ${salon.id} + '/book'}" method="post">
+                        <input type="hidden" name="serviceId" th:value="${selectedService.id}">
+                        <input type="hidden" name="date" th:value="${selectedDate}">
+                        <label>Note for the master (optional)</label>
+                        <textarea name="note" rows="2" maxlength="500"></textarea>
+                        <label>Pick a time to send the request</label>
+                        <div class="slots">
+                            <th:block th:each="s : ${slots}">
+                                <button class="slot" type="submit" name="time"
+                                        th:value="${s.time()}" th:text="${s.time()}"
+                                        th:disabled="${!s.available()}"></button>
+                            </th:block>
+                        </div>
+                        <p class="muted">The salon will confirm your request, usually by phone.</p>
+                    </form>
+                </th:block>
+            </div>
+
+            <div class="card">
+                <h2>Working hours</h2>
+                <table class="hours">
+                    <tr th:each="h : ${hours}">
+                        <td th:text="${h.day()}">Mon</td>
+                        <td th:text="${h.text()}" th:classappend="${h.text() == 'Closed'} ? 'muted'">10:00 – 18:00</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

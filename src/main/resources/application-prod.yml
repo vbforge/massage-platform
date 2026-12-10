@@ -1,0 +1,15 @@
+spring:
+  thymeleaf:
+    cache: true
+
+server:
+  forward-headers-strategy: native
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: WARN

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="salonCard(c)" class="card salon-card">
+    <h3><a th:href="@{'/salons/' + ${c.id()}}" th:text="${c.name()}">Salon</a></h3>
+    <p class="muted" th:text="${c.city()}">City</p>
+    <p th:if="${c.description() != null}" th:text="${c.description()}">Description</p>
+    <div class="tags">
+        <span class="tag" th:each="s : ${c.serviceNames()}" th:text="${s}">Service</span>
+        <span class="muted" th:if="${c.moreCount() > 0}" th:text="'+' + ${c.moreCount()} + ' more'"></span>
+    </div>
+    <p class="muted" th:if="${c.minPrice() != null}">from
+        <b class="or" th:text="${#numbers.formatDecimal(c.minPrice(), 1, 'WHITESPACE', 0, 'POINT')} + ' ₴'">500 ₴</b></p>
+    <a class="btn sm" th:href="@{'/salons/' + ${c.id()}}">View salon</a>
+</div>
+</body>
+</html>

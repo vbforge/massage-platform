@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="narrow">
+    <h1>My account</h1>
+    <p class="muted" th:text="${me.name()}">Name</p>
+
+    <div class="card danger">
+        <h2>Delete my account</h2>
+        <p class="muted">This permanently deletes your account, your subscriptions and all your bookings,
+            including pending and confirmed ones. Salons will no longer see you. This cannot be undone.</p>
+        <p class="err" th:if="${param.error != null}">Wrong password.</p>
+        <form th:action="@{/client/account/delete}" method="post" data-confirm="Delete your account for good?">
+            <label>Enter your password to confirm</label>
+            <input type="password" name="password" required autocomplete="current-password">
+            <button class="btn d" type="submit">Delete my account</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

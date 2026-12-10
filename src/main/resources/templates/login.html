@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="narrow">
+    <h1>Log in</h1>
+    <form class="card" th:action="@{/login}" method="post">
+        <p class="err" th:if="${error}" th:text="${error}"></p>
+        <label>Email</label>
+        <input type="email" name="email" th:value="${email}" required autofocus>
+        <label>Password</label>
+        <input type="password" name="password" required>
+        <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="muted">No account? <a th:href="@{/register}">Register</a></p>
+</main>
+</body>
+</html>

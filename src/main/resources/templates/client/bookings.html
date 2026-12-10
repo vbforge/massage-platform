@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1>My bookings</h1>
+    <p class="notice" th:if="${param.requested != null}">Request sent. The salon will confirm it, usually by phone.</p>
+    <p class="notice" th:if="${param.cancelled != null}">Booking cancelled.</p>
+    <p class="err" th:if="${error != null}" th:text="${error}"></p>
+
+    <div class="card" th:if="${#lists.isEmpty(rows)}">
+        No bookings yet. Open one of <a th:href="@{/client/home}">your salons</a> and request a session.
+    </div>
+
+    <div class="card tw" th:unless="${#lists.isEmpty(rows)}">
+        <table>
+            <tr><th>When</th><th>Salon</th><th>Service</th><th>Status</th><th></th></tr>
+            <tr th:each="r : ${rows}">
+                <td th:text="${r.when()}">Mon, 14 Dec 2026 · 10:00–11:00</td>
+                <td><a th:href="@{'/salons/' + ${r.salonId()}}" th:text="${r.salonName()}">Salon</a></td>
+                <td><span th:text="${r.serviceName()}">Service</span>
+                    <div class="muted" th:if="${r.note() != null}" th:text="${r.note()}"></div></td>
+                <td><span th:class="'st st-' + ${r.status().name()}" th:text="${r.status().getLabel()}">Pending</span></td>
+                <td>
+                    <form class="inline" th:if="${r.cancellable()}"
+                          th:action="@{'/client/bookings/' + ${r.id()} + '/cancel'}" method="post"
+                          data-confirm="Cancel this booking?">
+                        <button class="btn d sm" type="submit">Cancel</button>
+                    </form>
+                    <span class="muted" th:if="${r.lateCancel()}">Less than 24h left. To cancel, call
+                        <b th:text="${r.salonPhone() != null} ? ${r.salonPhone()} : 'the salon'">the salon</b>.</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

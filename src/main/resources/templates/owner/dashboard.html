@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main>
+    <h1 th:text="${salon.name}">Salon</h1>
+    <p class="muted" th:text="${salon.city}">City</p>
+    <p><a th:href="@{/salons/{id}(id=${salon.id})}">View public page</a></p>
+    <p class="notice" th:if="${param.saved != null}">Salon details saved.</p>
+
+    <div class="stats">
+        <div class="card stat"><b th:text="${serviceCount}">0</b>Active services</div>
+        <div class="card stat"><b th:text="${openDays}">0</b>Open days per week</div>
+        <div class="card stat"><b th:text="${subscribers}">0</b>Subscribers</div>
+        <div class="card stat"><b th:text="${pending}">0</b><a th:href="@{/owner/bookings}">Pending requests</a></div>
+    </div>
+
+    <div class="card" th:if="${serviceCount == 0 or openDays == 0}">
+        <b class="or">Finish your setup:</b>
+        <span th:if="${serviceCount == 0}"> add at least one <a th:href="@{/owner/services}">service</a>.</span>
+        <span th:if="${openDays == 0}"> set your <a th:href="@{/owner/hours}">working hours</a>.</span>
+    </div>
+    <div class="card muted">Public catalog, subscriptions and session requests come in the next stages.</div>
+</main>
+</body>
+</html>

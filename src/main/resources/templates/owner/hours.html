@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Working hours')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="narrow">
+    <h1>Working hours</h1>
+    <p class="muted">Leave both times empty for a closed day. Sessions will be offered inside these hours.</p>
+    <p class="notice" th:if="${param.saved != null}">Working hours saved.</p>
+    <form class="card" th:action="@{/owner/hours}" method="post">
+        <div class="hrow" th:each="d : ${days}">
+            <b th:text="${d.label()}">Monday</b>
+            <input type="time" th:name="'open-' + ${d.day()}" th:value="${d.open()}">
+            <input type="time" th:name="'close-' + ${d.day()}" th:value="${d.close()}">
+            <small class="err" th:text="${errors?.get('day-' + d.day())}"></small>
+        </div>
+        <button class="btn" type="submit">Save hours</button>
+    </form>
+</main>
+</body>
+</html>
