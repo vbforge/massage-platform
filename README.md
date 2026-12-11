@@ -1,8 +1,8 @@
 # Massage Platform
 
-[![CI](https://github.com/vbforge/massage-salon/actions/workflows/ci.yml/badge.svg)](https://github.com/vbforge/massage-salon/actions/workflows/ci.yml)
-[![Docker pulls](https://img.shields.io/docker/pulls/YOUR_DOCKERHUB_USER/massage-salon?logo=docker&label=Docker%20pulls)](https://hub.docker.com/r/YOUR_DOCKERHUB_USER/massage-salon)
-[![Image size](https://img.shields.io/docker/image-size/YOUR_DOCKERHUB_USER/massage-salon/latest?logo=docker&label=Image%20size)](https://hub.docker.com/r/YOUR_DOCKERHUB_USER/massage-salon)
+[![CI](https://github.com/vbforge/massage-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vbforge/massage-platform/actions/workflows/ci.yml)
+[![Docker pulls](https://img.shields.io/docker/pulls/vladbogdadocker/massage-platform?logo=docker&label=Docker%20pulls)](https://hub.docker.com/r/vladbogdadocker/massage-platform)
+[![Image size](https://img.shields.io/docker/image-size/vladbogdadocker/massage-platform/latest?logo=docker&label=Image%20size)](https://hub.docker.com/r/vladbogdadocker/massage-platform)
 
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.2-6DB33F?logo=springboot&logoColor=white)
