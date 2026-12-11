@@ -58,11 +58,12 @@ $rng.GetBytes($b)
 ```
 
 ## Run the published Docker image
-CI publishes every successful build of `main` to Docker Hub. To run it without building locally, set
-`APP_IMAGE=vladbogdadocker/massage-platform:latest` in `.env`, then:
+CI publishes every successful build of `main` to Docker Hub. To run it without building locally:
 ```powershell
-docker compose --profile app pull app
-docker compose --profile app up -d
+docker compose -f docker-compose.remote.yml up -d
+docker compose -f docker-compose.remote.yml ps        # wait for "healthy"
+docker compose -f docker-compose.remote.yml logs app
+
 ```
 
 ## CI/CD
