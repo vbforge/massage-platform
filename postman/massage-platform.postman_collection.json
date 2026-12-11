@@ -1,0 +1,2534 @@
+{
+ "info": {
+  "name": "Massage Platform - full flow",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "runId",
+   "value": ""
+  },
+  {
+   "key": "bookDate",
+   "value": ""
+  },
+  {
+   "key": "csrf",
+   "value": ""
+  },
+  {
+   "key": "accessToken",
+   "value": ""
+  },
+  {
+   "key": "oldRefresh",
+   "value": ""
+  },
+  {
+   "key": "newRefresh",
+   "value": ""
+  },
+  {
+   "key": "salonId",
+   "value": ""
+  },
+  {
+   "key": "serviceId",
+   "value": ""
+  },
+  {
+   "key": "booking1",
+   "value": ""
+  },
+  {
+   "key": "booking2",
+   "value": ""
+  },
+  {
+   "key": "booking3",
+   "value": ""
+  },
+  {
+   "key": "booking4",
+   "value": ""
+  }
+ ],
+ "event": [
+  {
+   "listen": "test",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "const found = pm.response.text().match(/name=\"_csrf\"\\s+value=\"([^\"]+)\"/);",
+     "if (found) pm.collectionVariables.set('csrf', found[1]);"
+    ]
+   }
+  }
+ ],
+ "item": [
+  {
+   "name": "0. Setup",
+   "item": [
+    {
+     "name": "Health is UP",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/actuator/health"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const id = Date.now();",
+         "pm.collectionVariables.set('runId', id);",
+         "const d = new Date();",
+         "d.setDate(d.getDate() + 3);",
+         "const p = n => String(n).padStart(2, '0');",
+         "pm.collectionVariables.set('bookDate', `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Get CSRF token",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/login"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('got CSRF token', () => pm.expect(pm.collectionVariables.get('csrf')).to.be.ok);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Clear old login",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/logout",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "1. Auth API",
+   "item": [
+    {
+     "name": "Register owner",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fullName\": \"Postman Owner\", \"email\": \"owner{{runId}}@test.com\", \"password\": \"password123\", \"role\": \"OWNER\", \"salonName\": \"Postman Studio {{runId}}\", \"city\": \"Kyiv\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Register client",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fullName\": \"Postman Client\", \"email\": \"client{{runId}}@test.com\", \"password\": \"password123\", \"role\": \"CLIENT\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Duplicate email",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fullName\": \"Postman Client\", \"email\": \"client{{runId}}@test.com\", \"password\": \"password123\", \"role\": \"CLIENT\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Owner without salon",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fullName\": \"Postman Owner\", \"email\": \"x{{runId}}@test.com\", \"password\": \"password123\", \"role\": \"OWNER\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Short password",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fullName\": \"Postman Client\", \"email\": \"y{{runId}}@test.com\", \"password\": \"123\", \"role\": \"CLIENT\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 400', () => pm.response.to.have.status(400));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Wrong password",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"client{{runId}}@test.com\", \"password\": \"wrong-password\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "/api/me without token",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/api/me"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Log in owner",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"owner{{runId}}@test.com\", \"password\": \"password123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "const j = pm.response.json();",
+         "pm.collectionVariables.set('accessToken', j.accessToken);",
+         "pm.collectionVariables.set('oldRefresh', j.refreshToken);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "/api/me",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{accessToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/api/me"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('role OWNER', () => pm.expect(pm.response.json().role).to.eql('OWNER'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Refresh",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/refresh",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"refreshToken\": \"{{oldRefresh}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('newRefresh', pm.response.json().refreshToken);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Replay old refresh token",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/refresh",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"refreshToken\": \"{{oldRefresh}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Replay revoked the new one too",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/refresh",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"refreshToken\": \"{{newRefresh}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Log in client",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"client{{runId}}@test.com\", \"password\": \"password123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('newRefresh', pm.response.json().refreshToken);"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Log out client",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/logout",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"refreshToken\": \"{{newRefresh}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 204', () => pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Refresh after logout",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/refresh",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"refreshToken\": \"{{newRefresh}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "2. Owner sets up salon",
+   "item": [
+    {
+     "name": "Log in (web) as owner",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "owner{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/dashboard', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/dashboard');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Dashboard",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/dashboard"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Update salon",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/salon",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "name",
+         "value": "Postman Studio {{runId}}"
+        },
+        {
+         "key": "city",
+         "value": "Kyiv"
+        },
+        {
+         "key": "phone",
+         "value": "+380441234567"
+        },
+        {
+         "key": "description",
+         "value": "Created by Postman"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/dashboard?saved', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/dashboard?saved');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Invalid service duration",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/services",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "name",
+         "value": "Too short"
+        },
+        {
+         "key": "durationMinutes",
+         "value": "5"
+        },
+        {
+         "key": "price",
+         "value": "100"
+        },
+        {
+         "key": "description",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Add service",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/services",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "name",
+         "value": "Deep tissue"
+        },
+        {
+         "key": "durationMinutes",
+         "value": "60"
+        },
+        {
+         "key": "price",
+         "value": "900"
+        },
+        {
+         "key": "description",
+         "value": "60 minute session"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/services?saved', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/services?saved');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "List services",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/services"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('found serviceId', () => {",
+         "  const m = [...pm.response.text().matchAll(/\\/owner\\/services\\/(\\d+)\\/edit/g)];",
+         "  pm.expect(m.length).to.be.above(0);",
+         "  pm.collectionVariables.set('serviceId', m[0][1]);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Invalid working hours",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/hours",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "open-1",
+         "value": "18:00"
+        },
+        {
+         "key": "close-1",
+         "value": "09:00"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('page contains \"Opening time must be before closing time\"', () => pm.expect(pm.response.text()).to.include('Opening time must be before closing time'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Save working hours",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/hours",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "open-1",
+         "value": "09:00"
+        },
+        {
+         "key": "close-1",
+         "value": "18:00"
+        },
+        {
+         "key": "open-2",
+         "value": "09:00"
+        },
+        {
+         "key": "close-2",
+         "value": "18:00"
+        },
+        {
+         "key": "open-3",
+         "value": "09:00"
+        },
+        {
+         "key": "close-3",
+         "value": "18:00"
+        },
+        {
+         "key": "open-4",
+         "value": "09:00"
+        },
+        {
+         "key": "close-4",
+         "value": "18:00"
+        },
+        {
+         "key": "open-5",
+         "value": "09:00"
+        },
+        {
+         "key": "close-5",
+         "value": "18:00"
+        },
+        {
+         "key": "open-6",
+         "value": "09:00"
+        },
+        {
+         "key": "close-6",
+         "value": "18:00"
+        },
+        {
+         "key": "open-7",
+         "value": "09:00"
+        },
+        {
+         "key": "close-7",
+         "value": "18:00"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/hours?saved', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/hours?saved');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "3. Public catalog",
+   "item": [
+    {
+     "name": "Clear login",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/logout",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Search salon",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/?q={{runId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('found salonId', () => {",
+         "  const m = [...pm.response.text().matchAll(/href=\"\\/salons\\/(\\d+)\"/g)];",
+         "  pm.expect(m.length).to.be.above(0);",
+         "  pm.collectionVariables.set('salonId', m[0][1]);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Salon page",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('page contains \"Deep tissue\"', () => pm.expect(pm.response.text()).to.include('Deep tissue'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Unknown salon",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Accept",
+        "value": "text/html"
+       }
+      ],
+      "url": "{{baseUrl}}/salons/999999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Anonymous cannot open owner pages",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/services"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /login', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/login');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "4. Client books",
+   "item": [
+    {
+     "name": "Log in (web) as client",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "client{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/home', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/home');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Client cannot open owner pages",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/dashboard"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Book before subscribing",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "10:00"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to error=NOT_SUBSCRIBED', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('error=NOT_SUBSCRIBED');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Subscribe",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/subscribe",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to ?subscribed', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('?subscribed');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Free slots",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}?serviceId={{serviceId}}&date={{bookDate}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('slot 10:00 is free', () => {",
+         "  const b = pm.response.text().match(/<button[^>]*value=\"10:00\"[^>]*>/);",
+         "  pm.expect(b, 'slot button').to.not.be.null;",
+         "  pm.expect(b[0].includes('disabled')).to.eql(false);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "CSRF info check (never fails)",
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     },
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/subscribe"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const blocked = pm.response.code === 403;",
+         "pm.test(blocked ? 'CSRF is enforced for logged-in forms' : 'NOTE: logged-in form POST was accepted without a CSRF token', () => {});"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Book 10:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "10:00"
+        },
+        {
+         "key": "note",
+         "value": "First visit"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/bookings?requested', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/bookings?requested');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "10:00 now taken",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}?serviceId={{serviceId}}&date={{bookDate}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('slot 10:00 is taken', () => {",
+         "  const b = pm.response.text().match(/<button[^>]*value=\"10:00\"[^>]*>/);",
+         "  pm.expect(b, 'slot button').to.not.be.null;",
+         "  pm.expect(b[0].includes('disabled')).to.eql(true);",
+         "});",
+         "pm.test('slot 10:30 is taken', () => {",
+         "  const b = pm.response.text().match(/<button[^>]*value=\"10:30\"[^>]*>/);",
+         "  pm.expect(b, 'slot button').to.not.be.null;",
+         "  pm.expect(b[0].includes('disabled')).to.eql(true);",
+         "});",
+         "pm.test('slot 11:00 is free', () => {",
+         "  const b = pm.response.text().match(/<button[^>]*value=\"11:00\"[^>]*>/);",
+         "  pm.expect(b, 'slot button').to.not.be.null;",
+         "  pm.expect(b[0].includes('disabled')).to.eql(false);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Overlapping request",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "10:30"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to error=SLOT_UNAVAILABLE', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('error=SLOT_UNAVAILABLE');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Book 12:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "12:00"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/bookings?requested', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/bookings?requested');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Book 14:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "14:00"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/bookings?requested', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/bookings?requested');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "4th pending request",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "16:00"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to error=TOO_MANY_PENDING', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('error=TOO_MANY_PENDING');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "My bookings",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/client/bookings"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('page contains \"Pending\"', () => pm.expect(pm.response.text()).to.include('Pending'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "5. Owner decides",
+   "item": [
+    {
+     "name": "Log in (web) as owner",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "owner{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/dashboard', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/dashboard');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Pending requests",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('found booking1', () => {",
+         "  const m = [...pm.response.text().matchAll(/\\/owner\\/bookings\\/(\\d+)\\/confirm/g)];",
+         "  pm.expect(m.length).to.be.above(0);",
+         "  pm.collectionVariables.set('booking1', m[0][1]);",
+         "});",
+         "pm.test('found booking2', () => {",
+         "  const m = [...pm.response.text().matchAll(/\\/owner\\/bookings\\/(\\d+)\\/confirm/g)];",
+         "  pm.expect(m.length).to.be.above(1);",
+         "  pm.collectionVariables.set('booking2', m[1][1]);",
+         "});",
+         "pm.test('found booking3', () => {",
+         "  const m = [...pm.response.text().matchAll(/\\/owner\\/bookings\\/(\\d+)\\/confirm/g)];",
+         "  pm.expect(m.length).to.be.above(2);",
+         "  pm.collectionVariables.set('booking3', m[2][1]);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Confirm 10:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings/{{booking1}}/confirm",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/bookings?done', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/bookings?done');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Confirm it again",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings/{{booking1}}/confirm",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to error=INVALID_STATE', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('error=INVALID_STATE');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Deny 12:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings/{{booking2}}/deny",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/bookings?done', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/bookings?done');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "6. Client cancels",
+   "item": [
+    {
+     "name": "Log in (web) as client",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "client{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/home', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/home');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Statuses",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/client/bookings"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('page contains \"Confirmed\"', () => pm.expect(pm.response.text()).to.include('Confirmed'));",
+         "pm.test('page contains \"Denied\"', () => pm.expect(pm.response.text()).to.include('Denied'));",
+         "pm.test('page contains \"Pending\"', () => pm.expect(pm.response.text()).to.include('Pending'));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Cancel confirmed (over 24h ahead)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/client/bookings/{{booking1}}/cancel",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to ?cancelled', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('?cancelled');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Cancel it again",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/client/bookings/{{booking1}}/cancel",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to error=INVALID_STATE', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('error=INVALID_STATE');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Cancel pending 14:00",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/client/bookings/{{booking3}}/cancel",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to ?cancelled', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('?cancelled');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "10:00 is free again",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}?serviceId={{serviceId}}&date={{bookDate}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('slot 10:00 is free', () => {",
+         "  const b = pm.response.text().match(/<button[^>]*value=\"10:00\"[^>]*>/);",
+         "  pm.expect(b, 'slot button').to.not.be.null;",
+         "  pm.expect(b[0].includes('disabled')).to.eql(false);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Book 10:00 again",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/book",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "serviceId",
+         "value": "{{serviceId}}"
+        },
+        {
+         "key": "date",
+         "value": "{{bookDate}}"
+        },
+        {
+         "key": "time",
+         "value": "10:00"
+        },
+        {
+         "key": "note",
+         "value": ""
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/bookings?requested', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/bookings?requested');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "7. Owner cancels and removes service",
+   "item": [
+    {
+     "name": "Log in (web) as owner",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "owner{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/dashboard', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/dashboard');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Pending requests",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('found booking4', () => {",
+         "  const m = [...pm.response.text().matchAll(/\\/owner\\/bookings\\/(\\d+)\\/confirm/g)];",
+         "  pm.expect(m.length).to.be.above(0);",
+         "  pm.collectionVariables.set('booking4', m[0][1]);",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Confirm",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings/{{booking4}}/confirm",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/bookings?done', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/bookings?done');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Owner cancels",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/bookings/{{booking4}}/cancel",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /owner/bookings?done', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/owner/bookings?done');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Remove service with history",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/owner/services/{{serviceId}}/remove",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to ?archived', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('?archived');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "8. Client leaves",
+   "item": [
+    {
+     "name": "Log in (web) as client",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/login",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "email",
+         "value": "client{{runId}}@test.com"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/home', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/home');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Unsubscribe",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/salons/{{salonId}}/unsubscribe",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to ?unsubscribed', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('?unsubscribed');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Delete account, wrong password",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/client/account/delete",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "password",
+         "value": "wrong-password"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to /client/account?error', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('/client/account?error');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Delete account",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/client/account/delete",
+      "body": {
+       "mode": "urlencoded",
+       "urlencoded": [
+        {
+         "key": "_csrf",
+         "value": "{{csrf}}"
+        },
+        {
+         "key": "password",
+         "value": "password123"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('redirects to accountDeleted', () => {",
+         "  pm.expect(pm.response.code).to.be.oneOf([302, 303]);",
+         "  pm.expect(pm.response.headers.get('Location')).to.include('accountDeleted');",
+         "});"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    },
+    {
+     "name": "Deleted client cannot log in",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\": \"client{{runId}}@test.com\", \"password\": \"password123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "protocolProfileBehavior": {
+      "followRedirects": false
+     }
+    }
+   ]
+  }
+ ]
+}

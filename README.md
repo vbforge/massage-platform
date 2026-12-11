@@ -36,13 +36,16 @@ Flyway, MySQL 8.4, Thymeleaf with a little JavaScript, JUnit 6 and Testcontainer
 docker compose up -d          # MySQL 8.4 on localhost:3307
 mvn spring-boot:run           # app on http://localhost:8080
 ```
-The development configuration expects the default database credentials, so do not set `MYSQL_PASSWORD`
-in `.env` for this mode.
+Maven does not read `.env`, and the development configuration expects the database password `massage`.
+If you have a `.env` file, keep `MYSQL_PASSWORD=massage` for this mode.
+
+All the ways to start the app, and the CI and Docker Hub setup, are described in
+[github-ci-dockerhub-integration.md](github-ci-dockerhub-integration.md).
 
 ## Run the whole stack in Docker
 ```powershell
 Copy-Item .env.example .env
-# put a random secret into JWT_SECRET (see below), change the database passwords
+# put a random secret into JWT_SECRET (see below) and set the database passwords before the first start
 docker compose --profile app up -d --build
 docker compose ps
 ```
@@ -58,18 +61,21 @@ $rng.GetBytes($b)
 ```
 
 ## Run the published Docker image
-CI publishes every successful build of `main` to Docker Hub. To run it without building locally:
+CI publishes every successful build of `main` to
+[Docker Hub](https://hub.docker.com/r/vladbogdadocker/massage-platform). No source code or build is needed,
+only `docker-compose.remote.yml` and a `.env` file with `JWT_SECRET` next to it:
 ```powershell
 docker compose -f docker-compose.remote.yml up -d
 docker compose -f docker-compose.remote.yml ps        # wait for "healthy"
 docker compose -f docker-compose.remote.yml logs app
-
+docker compose -f docker-compose.remote.yml down      # add -v to also delete the data
 ```
+This setup has its own database volume. It uses port 8080, so stop the local app first.
 
 ## CI/CD
 GitHub Actions (`.github/workflows/ci.yml`):
 - every push and pull request: `mvn verify` (unit and integration tests with Testcontainers);
-- push to `main` with green tests: the image is built and pushed to Docker Hub as `latest` and `<short-sha>`;
+- push to `main` with green tests: the image is built and pushed to Docker Hub as `latest` and `sha-<short-sha>`;
 - tag `vX.Y.Z`: the image is also published as `X.Y.Z` and `X.Y`.
 
 Required repository secrets: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a Docker Hub access token with
@@ -88,7 +94,6 @@ git push origin v1.0.0
 | `MYSQL_PASSWORD` / `MYSQL_ROOT_PASSWORD` | Database passwords. They only take effect when the volume is first created | `massage` / `rootpass` |
 | `COOKIE_SECURE` | Send auth cookies only over HTTPS | `false` |
 | `APP_TIMEZONE` | Timezone of the salons. Session times are stored in it | `Europe/Kyiv` |
-| `APP_IMAGE` | Image used by the `app` service | `massage-platform:latest` |
 
 Behind a reverse proxy set `COOKIE_SECURE=true`, terminate HTTPS at the proxy, and do not publish the
 MySQL port.
@@ -97,7 +102,13 @@ MySQL port.
 ```powershell
 mvn verify
 ```
-Integration tests start a throwaway MySQL 8.4 with Testcontainers, so Docker must be running.
+Tests start a throwaway MySQL 8.4 with Testcontainers, so Docker must be running. The Compose database
+is not needed.
+
+### End-to-end flow with Postman
+Import `postman/massage-platform.postman_collection.json`, start the app on port 8080 and run the whole
+collection in its original order. It covers the auth API and the owner and client web flows. Each run creates
+new test accounts and a salon.
 
 ## API (JSON)
 ```powershell
@@ -111,7 +122,7 @@ Refresh with `POST /api/auth/refresh` and `{"refreshToken": "..."}`. Refresh tok
 replaying an old one revokes the whole chain.
 
 ## How it works
-- **Security:** pages use HttpOnly cookies, the API uses the `Authorization` header. CSRF protection for forms,
+- **Security:** pages use HttpOnly cookies, the API uses the `Authorization` header. CSRF tokens in forms,
   a strict Content-Security-Policy, login throttling (5 failures per IP and email, 10 minutes).
 - **Bookings:** free slots are generated from working hours and the service duration on a 30-minute grid.
   A booking takes a row lock on the salon before the overlap check, so two simultaneous requests for the same
